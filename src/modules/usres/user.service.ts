@@ -16,22 +16,26 @@ export class UserService {
         }
     }
 
-    update(id: number, updateUserDto: Partial<User>){
+    update(id: number, updateUserDto){
         const user = this.users.find(u => u.id == id)
-        console.log(user);
-        
-
         if (!user) {
             return {
                 message: 'User not found'}
         }
-        
-        const userUpdated = Object.assign(user, updateUserDto)
-        // console.log(userUpdated);
-        
+        updateUserDto.name ? user.name = updateUserDto.name : user.name
+        updateUserDto.age ? user.age = updateUserDto.age : user.age
+        updateUserDto.password ? user.password = updateUserDto.password : user.password
+        updateUserDto.phone ? user.phone = updateUserDto.phone : user.phone
 
         return {
             message: 'User updated successfully'
+        }
+    }
+
+    delete(id: number){
+        this.users = this.users.filter(u => u.id != id)
+        return{
+            message: 'User deleted successfully'
         }
     }
 }

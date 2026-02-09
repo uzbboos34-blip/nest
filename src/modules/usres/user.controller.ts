@@ -1,4 +1,4 @@
-import { Body, Controller, Get, HttpCode, Param, ParseIntPipe, Post, Put } from '@nestjs/common';
+import { Body, Controller, Delete, Get, Param, ParseIntPipe, Post, Put } from '@nestjs/common';
 import { UserService } from './user.service';
 import { CreateUserDto } from './dto/user.create.dto';
 import { UpdateUserDto } from './dto/user.update.dto';
@@ -23,6 +23,14 @@ export class UserController {
         @Param("id", ParseIntPipe) id: number,
         @Body() updateUserDto:UpdateUserDto
     ){
+
+        
         return this.userService.update(id, updateUserDto)
     }
+
+    @Delete(":id")
+    delete(
+        @Param("id", ParseIntPipe) id: number,){
+            return this.userService.delete(id)
+        }
 }
