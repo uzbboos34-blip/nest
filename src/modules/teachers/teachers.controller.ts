@@ -1,34 +1,108 @@
-import { Controller, Get, Post, Body, Patch, Param, Delete } from '@nestjs/common';
+import { Controller, Get, Post, Body, Patch, Param, Delete, UseInterceptors, UploadedFile, ParseIntPipe, Put, UseGuards } from '@nestjs/common';
 import { TeachersService } from './teachers.service';
 import { CreateTeacherDto } from './dto/create-teacher.dto';
 import { UpdateTeacherDto } from './dto/update-teacher.dto';
+import { ApiBearerAuth, ApiBody, ApiConsumes, ApiOperation } from '@nestjs/swagger';
+import { FileInterceptor } from '@nestjs/platform-express';
+import { diskStorage } from 'multer';
+import { TokenGuard } from 'src/common/guards/token.guards';
+import { RolesGuard } from 'src/common/guards/role.guards';
+import { Roles } from 'src/common/decorators/roles';
+import { UserRole } from '@prisma/client';
 
 @Controller('teachers')
+@UseGuards(TokenGuard, RolesGuard)
+@ApiBearerAuth()
 export class TeachersController {
   constructor(private readonly teachersService: TeachersService) {}
 
+  @ApiOperation({summary: `${UserRole.SUPERADMIN}, ${UserRole.ADMIN}`})
+  @Roles(UserRole.SUPERADMIN, UserRole.ADMIN)
   @Post()
-  create(@Body() createTeacherDto: CreateTeacherDto) {
-    return this.teachersService.create(createTeacherDto);
+  @ApiConsumes('multipart/form-data')
+  @ApiBody({
+    schema: {
+      type: 'object',
+      properties: {
+        first_name: { type: 'string' },
+        last_name: { type: 'string' },
+        email: { type: 'string' },
+        password: { type: 'string' },
+        phone: { type: 'string' },
+        address: { type: 'string' },
+        photo: { type: 'string', format: 'binary' },
+      },
+    },
+  })
+  @UseInterceptors(FileInterceptor('photo', {
+    storage: diskStorage({
+      destination: './src/uploads',
+      filename: (req, file, cb) => {
+        const filename = Date.now() + '.' + file.originalname.split('.')[1];
+        cb(null, filename);
+      },
+    }),
+  }))
+
+  create(
+    @Body() payload: CreateTeacherDto,
+    @UploadedFile() file: Express.Multer.File
+  ) {
+    return this.teachersService.create(payload, file.filename);
   }
 
+
+  @ApiOperation({summary: `${UserRole.SUPERADMIN}, ${UserRole.ADMIN}`})
+  @Roles(UserRole.SUPERADMIN, UserRole.ADMIN)
   @Get()
   findAll() {
     return this.teachersService.findAll();
   }
-
+  
+  @ApiOperation({summary: `${UserRole.SUPERADMIN}, ${UserRole.ADMIN}`})
+  @Roles(UserRole.SUPERADMIN, UserRole.ADMIN)
   @Get(':id')
-  findOne(@Param('id') id: string) {
-    return this.teachersService.findOne(+id);
+  findOne(@Param('id', ParseIntPipe) id: number) {
+    return this.teachersService.findOne(id);
   }
 
-  @Patch(':id')
-  update(@Param('id') id: string, @Body() updateTeacherDto: UpdateTeacherDto) {
-    return this.teachersService.update(+id, updateTeacherDto);
-  }
 
+  @ApiOperation({summary: `${UserRole.SUPERADMIN}, ${UserRole.ADMIN}`})
+  @Roles(UserRole.SUPERADMIN, UserRole.ADMIN)
+  @Put(':id')
+  @ApiConsumes('multipart/form-data')
+  @ApiBody({
+    schema: {
+      type: 'object',
+      properties: {
+        first_name: { type: 'string' },
+        last_name: { type: 'string' },
+        email: { type: 'string' },
+        password: { type: 'string' },
+        phone: { type: 'string' },
+        address: { type: 'string' },
+        photo: { type: 'string', format: 'binary' },
+      },
+    },
+  })
+  @UseInterceptors(FileInterceptor('photo', {
+    storage: diskStorage({
+      destination: './src/uploads',
+      filename: (req, file, cb) => {
+        const filename = Date.now() + '.' + file.originalname.split('.')[1];
+        cb(null, filename);
+      },
+    }),
+  }))
+  update(@Param('id', ParseIntPipe) id: number, @Body() payload: UpdateTeacherDto, @UploadedFile() file?: Express.Multer.File) {
+    
+    return this.teachersService.update(id, payload, file?.filename);
+  }
+  
+  @ApiOperation({summary: `${UserRole.SUPERADMIN}, ${UserRole.ADMIN}`})
+  @Roles(UserRole.SUPERADMIN, UserRole.ADMIN)
   @Delete(':id')
-  remove(@Param('id') id: string) {
-    return this.teachersService.remove(+id);
+  remove(@Param('id', ParseIntPipe) id: number) {
+    return this.teachersService.remove(id);
   }
 }

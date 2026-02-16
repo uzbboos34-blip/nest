@@ -1,15 +1,36 @@
-import { Injectable } from '@nestjs/common';
+import { ConflictException, Injectable } from '@nestjs/common';
 import { CreateCourseDto } from './dto/create-course.dto';
 import { UpdateCourseDto } from './dto/update-course.dto';
+import { PrismaService } from 'src/core/database/prisma.service';
 
 @Injectable()
 export class CoursesService {
-  create(createCourseDto: CreateCourseDto) {
-    return 'This action adds a new course';
+  constructor(private prisma: PrismaService) {}
+  async create(payload: CreateCourseDto) {
+    const course = await this.prisma.courses.findFirst({
+      where: {
+        name: payload.name
+      }
+    })
+
+    if (course) {
+      throw new ConflictException("Course already exists")
+    }
+
+    const res = await this.prisma.courses.create({
+      data: {
+        ...payload
+      }
+    })
+
+    return {
+      success: true,
+      message: "Course created successfully"
+    }
   }
 
-  findAll() {
-    return `This action returns all courses`;
+  async findAll() {
+    return await this.prisma.courses.findMany();
   }
 
   findOne(id: number) {

@@ -6,6 +6,12 @@ datasource db {
   provider = "postgresql"
 }
 
+enum CourseLevel {
+  beginner
+  intermediate
+  advanced
+}
+
 enum UserRole {
   SUPERADMIN
   ADMIN
@@ -96,7 +102,7 @@ model Courses {
   price       Int
   duration_month    Int
   duration_hours     Int
-  level       String
+  level       CourseLevel 
   status      Status   @default(active)
   created_at  DateTime @default(now())
   updated_at  DateTime @default(now())
