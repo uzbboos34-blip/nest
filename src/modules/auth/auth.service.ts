@@ -1,6 +1,6 @@
 import { BadRequestException, Body, Injectable, Req } from '@nestjs/common';
 import { CreateAuthDto } from './dto/create-auth.dto';
-import * as bcrypt from "bcrypt";
+import * as bcrypt from 'bcrypt';
 import { PrismaService } from 'src/core/database/prisma.service';
 import { JwtService } from '@nestjs/jwt';
 import { UserRole } from '@prisma/client';
@@ -8,22 +8,22 @@ import { UserRole } from '@prisma/client';
 @Injectable()
 export class AuthService {
   constructor(
-    private readonly prisma: PrismaService, 
-    private readonly jwtService: JwtService
+    private readonly prisma: PrismaService,
+    private readonly jwtService: JwtService,
   ) {}
-  async loginUser(payload: CreateAuthDto) {    
+  async loginUser(payload: CreateAuthDto) {
     const user = await this.prisma.user.findFirst({
       where: {
-        phone: payload.phone
-      }
-    })
+        phone: payload.phone,
+      },
+    });
     if (!user) {
-      throw new  BadRequestException("User or password not found")
+      throw new BadRequestException('User or password not found');
     }
 
     const res = await bcrypt.compare(payload.password, user.password);
     if (!res) {
-      throw new  BadRequestException("User or password not found")
+      throw new BadRequestException('User or password not found');
     }
 
     return {
@@ -37,24 +37,24 @@ export class AuthService {
         address: user.address,
         photo: user.photo,
         status: user.status,
-        role: user.role
-      })
-    }
+        role: user.role,
+      }),
+    };
   }
 
-  async loginTeacher(payload: CreateAuthDto) {    
+  async loginTeacher(payload: CreateAuthDto) {
     const teacher = await this.prisma.teachers.findFirst({
       where: {
-        phone: payload.phone
-      }
-    })
+        phone: payload.phone,
+      },
+    });
     if (!teacher) {
-      throw new  BadRequestException("Teacher or password not found")
+      throw new BadRequestException('Teacher or password not found');
     }
 
     const res = await bcrypt.compare(payload.password, teacher.password);
     if (!res) {
-      throw new  BadRequestException("Teacher or password not found")
+      throw new BadRequestException('Teacher or password not found');
     }
 
     return {
@@ -68,24 +68,24 @@ export class AuthService {
         address: teacher.address,
         photo: teacher.photo,
         status: teacher.status,
-        role: UserRole.TEACHER
-      })
-    }
+        role: UserRole.TEACHER,
+      }),
+    };
   }
 
-  async loginStudent(payload: CreateAuthDto) {    
+  async loginStudent(payload: CreateAuthDto) {
     const student = await this.prisma.students.findFirst({
       where: {
-        phone: payload.phone
-      }
-    })
+        phone: payload.phone,
+      },
+    });
     if (!student) {
-      throw new  BadRequestException("Student or password not found")
+      throw new BadRequestException('Student or password not found');
     }
 
     const res = await bcrypt.compare(payload.password, student.password);
     if (!res) {
-      throw new  BadRequestException("Student or password not found")
+      throw new BadRequestException('Student or password not found');
     }
 
     return {
@@ -99,22 +99,29 @@ export class AuthService {
         address: student.address,
         photo: student.photo,
         status: student.status,
-        role: UserRole.STUDENT
-      })
-    }
+        role: UserRole.STUDENT,
+      }),
+    };
   }
 
-  
-
-  
   async me(@Req() req: any) {
     if (!req || !req.user) {
-      throw new BadRequestException("User not found in request");
+      throw new BadRequestException('User not found in request');
     }
+    const {id, first_name, last_name, email, phone, address, photo, status, role} = req.user
     return {
       success: true,
-      data: req.user
-    }
-    
+      data: {
+        id,
+        first_name,
+        last_name,
+        email,
+        phone,
+        address,
+        photo,
+        status,
+        role
+      }    
+    };
   }
 }

@@ -1,6 +1,25 @@
-import { Controller, Get, Post, Body, Patch, Param, Delete, UseInterceptors, UploadedFile, ParseIntPipe, Put, UseGuards } from '@nestjs/common';
+import {
+  Controller,
+  Get,
+  Post,
+  Body,
+  Patch,
+  Param,
+  Delete,
+  UseInterceptors,
+  UploadedFile,
+  ParseIntPipe,
+  Put,
+  UseGuards,
+  Query,
+} from '@nestjs/common';
 import { StudentsService } from './students.service';
-import { ApiBearerAuth, ApiBody, ApiConsumes, ApiOperation } from '@nestjs/swagger';
+import {
+  ApiBearerAuth,
+  ApiBody,
+  ApiConsumes,
+  ApiOperation,
+} from '@nestjs/swagger';
 import { FileInterceptor } from '@nestjs/platform-express';
 import { diskStorage } from 'multer';
 import { TokenGuard } from 'src/common/guards/token.guards';
@@ -9,7 +28,7 @@ import { Roles } from 'src/common/decorators/roles';
 import { UserRole } from '@prisma/client';
 import { CreateStudentDto } from './dto/create-student.dto';
 import { UpdateStudentDto } from './dto/update-student.dto';
-
+import { FindAllStudentsDto } from './dto/query.dto';
 
 @Controller('students')
 @UseGuards(TokenGuard, RolesGuard)
@@ -17,26 +36,27 @@ import { UpdateStudentDto } from './dto/update-student.dto';
 export class StudentsController {
   constructor(private readonly studentsService: StudentsService) {}
 
-    @ApiOperation({summary: `${UserRole.SUPERADMIN}, ${UserRole.ADMIN}`})
-    @Roles(UserRole.SUPERADMIN, UserRole.ADMIN)
-    @Post()
-    @ApiConsumes('multipart/form-data')
-    @ApiBody({
-      schema: {
-        type: 'object',
-        properties: {
-          first_name: { type: 'string' },
-          last_name: { type: 'string' },
-          email: { type: 'string' },
-          password: { type: 'string' },
-          phone: { type: 'string' },
-          address: { type: 'string' },
-          photo: { type: 'string', format: 'binary' },
-          birth_date: { type: 'string' },
-        },
+  @ApiOperation({ summary: `${UserRole.SUPERADMIN}, ${UserRole.ADMIN}` })
+  @Roles(UserRole.SUPERADMIN, UserRole.ADMIN)
+  @Post()
+  @ApiConsumes('multipart/form-data')
+  @ApiBody({
+    schema: {
+      type: 'object',
+      properties: {
+        first_name: { type: 'string' },
+        last_name: { type: 'string' },
+        email: { type: 'string' },
+        password: { type: 'string' },
+        phone: { type: 'string' },
+        address: { type: 'string' },
+        photo: { type: 'string', format: 'binary' },
+        birth_date: { type: 'string' },
       },
-    })
-    @UseInterceptors(FileInterceptor('photo', {
+    },
+  })
+  @UseInterceptors(
+    FileInterceptor('photo', {
       storage: diskStorage({
         destination: './src/uploads',
         filename: (req, file, cb) => {
@@ -44,50 +64,54 @@ export class StudentsController {
           cb(null, filename);
         },
       }),
-    }))
-  
-    create(
-      @Body() payload: CreateStudentDto,
-      @UploadedFile() file: Express.Multer.File
-    ) {
-      return this.studentsService.create(payload, file.filename);
-    }
-  
-  
-    @ApiOperation({summary: `${UserRole.SUPERADMIN}, ${UserRole.ADMIN}, ${UserRole.TEACHER}`})
-    @Roles(UserRole.SUPERADMIN, UserRole.ADMIN, UserRole.TEACHER)
-    @Get('all')
-    findAll() {
-      return this.studentsService.findAll();
-    }
-    
-    @ApiOperation({summary: `${UserRole.SUPERADMIN}, ${UserRole.ADMIN}, ${UserRole.TEACHER}`})
-    @Roles(UserRole.SUPERADMIN, UserRole.ADMIN, UserRole.TEACHER)
-    @Get(':id')
-    findOne(@Param('id', ParseIntPipe) id: number) {
-      return this.studentsService.findOne(id);
-    }
-  
-  
-    @ApiOperation({summary: `${UserRole.SUPERADMIN}, ${UserRole.ADMIN}`})
-    @Roles(UserRole.SUPERADMIN, UserRole.ADMIN)
-    @Put(':id')
-    @ApiConsumes('multipart/form-data')
-    @ApiBody({
-      schema: {
-        type: 'object',
-        properties: {
-          first_name: { type: 'string' },
-          last_name: { type: 'string' },
-          email: { type: 'string' },
-          password: { type: 'string' },
-          phone: { type: 'string' },
-          address: { type: 'string' },
-          photo: { type: 'string', format: 'binary' },
-        },
+    }),
+  )
+  create(
+    @Body() payload: CreateStudentDto,
+    @UploadedFile() file: Express.Multer.File,
+  ) {
+    return this.studentsService.create(payload, file?.filename);
+  }
+
+  @ApiOperation({
+    summary: `${UserRole.SUPERADMIN}, ${UserRole.ADMIN}, ${UserRole.TEACHER}`,
+  })
+  @Roles(UserRole.SUPERADMIN, UserRole.ADMIN, UserRole.TEACHER)
+  @Get('all')
+  findAll(@Query() query: FindAllStudentsDto) {
+    return this.studentsService.findAll(query);
+  }
+
+  @ApiOperation({
+    summary: `${UserRole.SUPERADMIN}, ${UserRole.ADMIN}, ${UserRole.TEACHER}`,
+  })
+  @Roles(UserRole.SUPERADMIN, UserRole.ADMIN, UserRole.TEACHER)
+  @Get(':id')
+  findOne(@Param('id', ParseIntPipe) id: number) {
+    return this.studentsService.findOne(id);
+  }
+
+  @ApiOperation({ summary: `${UserRole.SUPERADMIN}, ${UserRole.ADMIN}` })
+  @Roles(UserRole.SUPERADMIN, UserRole.ADMIN)
+  @ApiConsumes('multipart/form-data')
+  @Put(':id')
+  @ApiConsumes('multipart/form-data')
+  @ApiBody({
+    schema: {
+      type: 'object',
+      properties: {
+        first_name: { type: 'string' },
+        last_name: { type: 'string' },
+        email: { type: 'string' },
+        password: { type: 'string' },
+        phone: { type: 'string' },
+        address: { type: 'string' },
+        photo: { type: 'string', format: 'binary' },
       },
-    })
-    @UseInterceptors(FileInterceptor('photo', {
+    },
+  })
+  @UseInterceptors(
+    FileInterceptor('photo', {
       storage: diskStorage({
         destination: './src/uploads',
         filename: (req, file, cb) => {
@@ -95,16 +119,20 @@ export class StudentsController {
           cb(null, filename);
         },
       }),
-    }))
-    update(@Param('id', ParseIntPipe) id: number, @Body() payload: UpdateStudentDto, @UploadedFile() file?: Express.Multer.File) {
-      
-      return this.studentsService.update(id, payload, file?.filename);
-    }
-    
-    @ApiOperation({summary: `${UserRole.SUPERADMIN}, ${UserRole.ADMIN}`})
-    @Roles(UserRole.SUPERADMIN, UserRole.ADMIN)
-    @Delete(':id')
-    remove(@Param('id', ParseIntPipe) id: number) {
-      return this.studentsService.remove(id);
-    }
+    }),
+  )
+  update(
+    @Param('id', ParseIntPipe) id: number,
+    @Body() payload: UpdateStudentDto,
+    @UploadedFile() file?: Express.Multer.File,
+  ) {
+    return this.studentsService.update(id, payload, file?.filename);
+  }
+
+  @ApiOperation({ summary: `${UserRole.SUPERADMIN}, ${UserRole.ADMIN}` })
+  @Roles(UserRole.SUPERADMIN, UserRole.ADMIN)
+  @Delete(':id')
+  remove(@Param('id', ParseIntPipe) id: number) {
+    return this.studentsService.remove(id);
+  }
 }

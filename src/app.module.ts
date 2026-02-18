@@ -9,19 +9,22 @@ import { RoomsModule } from './modules/rooms/rooms.module';
 import { CoursesModule } from './modules/courses/courses.module';
 
 import { PrismaModule } from './core/database/prisma.model';
+import { EmailModule } from './common/email/email.module';
 
 @Module({
-  imports: [ 
+  imports: [
     ConfigModule.forRoot({
-      isGlobal: true
-    }), UsersModule, 
-    AuthModule, 
-    StudentsModule, 
-    TeachersModule, 
-    GroupsModule, 
-    RoomsModule, 
+      isGlobal: true,
+    }),
+    AuthModule,
+    UsersModule,
+    TeachersModule,
+    StudentsModule,
+    RoomsModule,
     CoursesModule,
-    PrismaModule
-  ]
+    GroupsModule,
+    PrismaModule,
+    EmailModule,
+  ],
 })
 export class AppModule {}

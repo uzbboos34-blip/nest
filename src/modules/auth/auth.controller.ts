@@ -1,4 +1,14 @@
-import { Controller, Get, Post, Body, Patch, Param, Delete, UseGuards, Req } from '@nestjs/common';
+import {
+  Controller,
+  Get,
+  Post,
+  Body,
+  Patch,
+  Param,
+  Delete,
+  UseGuards,
+  Req,
+} from '@nestjs/common';
 import { AuthService } from './auth.service';
 import { CreateAuthDto } from './dto/create-auth.dto';
 import { TokenGuard } from 'src/common/guards/token.guards';
@@ -12,20 +22,19 @@ export class AuthController {
   createUser(@Body() payload: CreateAuthDto) {
     return this.authService.loginUser(payload);
   }
-  @Post("teacher/login")
+  @Post('teacher/login')
   createTeacher(@Body() payload: CreateAuthDto) {
     return this.authService.loginTeacher(payload);
   }
-  @Post("student/login")
+  @Post('student/login')
   createStudent(@Body() payload: CreateAuthDto) {
     return this.authService.loginStudent(payload);
   }
 
-
   @UseGuards(TokenGuard)
   @ApiBearerAuth()
-  @Get("me")
-  findMe(@Req()req:any) { 
+  @Get('me')
+  findMe(@Req() req: any) {
     return this.authService.me(req);
   }
 }

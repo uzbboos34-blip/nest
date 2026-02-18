@@ -36,6 +36,8 @@ enum GroupStatus {
   planned
   active
   completed
+  cancelled
+  freeze
 }
 
 enum WeekDay {
@@ -114,6 +116,7 @@ model Courses {
 model Rooms {
   id         Int      @id @default(autoincrement())
   name       String  @unique
+  status     Status   @default(active)
   created_at   DateTime  @default(now())
   updated_at   DateTime  @default(now())
 
@@ -128,10 +131,10 @@ model Groups {
   teacher_id   Int      
   room_id      Int
   start_date   DateTime
-  week_day     Json
+  week_day     String[]
   start_time   String
   max_students Int       @default(20)
-  status       String    @default("planned")
+  status       GroupStatus   @default(planned)
   created_at   DateTime  @default(now())
   updated_at   DateTime  @default(now())
 
