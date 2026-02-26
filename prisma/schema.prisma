@@ -1,0 +1,225 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+enum Role {
+  USER
+  ADMIN
+  SUPERADMIN
+}
+enum Status {
+  active
+  inactive
+  freeze
+}
+
+enum SubscriptionStatus {
+  active
+  expired
+  canceled
+  pending_payment
+}
+
+enum PaymentStatus {
+  pending
+  completed
+  failed
+  refunded
+}
+
+enum PaymentMethod {
+  card
+  paypal
+  bank_transfer
+  crypto
+}
+
+enum SubscriptionType {
+  free
+  premium
+}
+
+
+
+model User {
+  id         Int      @id @default(autoincrement())    
+  username     String   @unique 
+  email        String   @unique 
+  password     String   
+  role         Role     
+  avatarUrl    String
+  status       Status   @default(active) 
+  createdAt    DateTime @default(now()) 
+  updatedAt    DateTime @updatedAt
+
+  profiles     Profile[]
+  userSubscriptions UserSubscription[]
+  movies       Movie[]
+  favorites         Favorites[]
+  reviews           Review[]
+  watchHistorys     WatchHistory[]
+}
+
+model Profile {
+  id         Int      @id @default(autoincrement())
+  user_id    Int   
+  fullname  String
+  phone     String    @unique
+  country   String
+  status    Status    @default(active)
+  createdAt DateTime @default(now()) 
+  updatedAt DateTime @updatedAt
+
+  users       User     @relation(fields: [user_id], references: [id], onDelete: Cascade)
+}
+
+model SubscriptionPlan {
+  id         Int      @id @default(autoincrement())
+  name         String   @unique
+  price        Int  
+  durationDays Int      
+  features     Json
+  isActive     Boolean  @default(true)
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+
+
+  userSubscriptions UserSubscription[]
+}
+
+model UserSubscription {
+  id         Int   @id @default(autoincrement())
+  user_id                 Int             
+  plan_id     Int            
+  startDate  DateTime           @default(now()) @map("start_date")
+  endDate    DateTime
+  status     SubscriptionStatus @default(pending_payment)
+  autoRenew  Boolean            @default(false)
+  createdAt  DateTime           @default(now()) 
+  updatedAt  DateTime           @updatedAt
+
+  users       User               @relation(fields: [user_id], references: [id], onDelete: Cascade)
+  subscriptionPlans       SubscriptionPlan   @relation(fields: [plan_id], references: [id])
+  payments    Payment[]
+}
+
+model Payment {
+  id         Int      @id @default(autoincrement())
+  userSubscriptionId    Int          
+  amount                Int          
+  paymentMethod         PaymentMethod   
+  paymentDetails        Json             
+  status                PaymentStatus
+  externalTransactionId String?       
+  createdAt             DateTime         @default(now())
+  updatedAt             DateTime         @updatedAt
+
+  userSubscriptions      UserSubscription @relation(fields: [userSubscriptionId], references: [id])
+}
+
+model Categories {
+  id         Int      @id @default(autoincrement())
+  name String
+  slug String   @unique
+  description String
+  status Status @default(active)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  movieCategories   MovieCategories[]
+}
+
+model Movie {
+  id         Int      @id @default(autoincrement())
+  title            String           
+  slug             String           @unique 
+  description      String?         
+  releaseYear      Int              
+  durationMinutes  Int              
+  posterUrl        String?         
+  rating           Decimal?         @db.Decimal(3,1)
+  subscriptionType SubscriptionType @default(free)
+  viewCount        Int             
+  created_by        Int  
+  status           Status           @default(active)        
+  createdAt        DateTime         @default(now())
+  updatedAt        DateTime         @updatedAt
+
+  movieCategories   MovieCategories[]
+  movieFiles        MovieFile[]
+  favorites         Favorites[]
+  reviews           Review[]
+  watchHistorys     WatchHistory[]
+  creators          User             @relation(fields: [created_by], references: [id])
+}
+
+model MovieCategories {
+  id         Int      @id @default(autoincrement())
+  movie_id      Int   
+  category_id   Int 
+  status        Status   @default(active)  
+  createdAt     DateTime @default(now())
+  updatedAt     DateTime @updatedAt
+
+  movies        Movie     @relation(fields: [movie_id], references: [id])
+  categories    Categories @relation(fields: [category_id], references: [id])
+}
+
+model MovieFile {
+  id         Int      @id @default(autoincrement())
+  movie_id  Int    
+  fileUrl  String       
+  quality  String
+  language String       @default("uz")
+  status   Status       @default(active)
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  
+  movies    Movie        @relation(fields: [movie_id], references: [id])
+}
+
+model Favorites {
+  id         Int      @id @default(autoincrement())
+  user_id       Int   
+  movie_id      Int 
+  status        Status   @default(active)  
+  createdAt     DateTime @default(now())
+  updatedAt     DateTime @updatedAt
+
+  users         User     @relation(fields: [user_id], references: [id])
+  movies        Movie    @relation(fields: [movie_id], references: [id])
+}
+
+model Review {
+  id         Int      @id @default(autoincrement())
+  user_id    Int  
+  movie_id   Int  
+  rating    Int      
+  comment   String? 
+  status    Status   @default(active)
+  createdAt DateTime @default(now()) 
+  updatedAt DateTime @updatedAt
+
+
+  users      User     @relation(fields: [user_id], references: [id])
+  movies     Movie    @relation(fields: [movie_id], references: [id])
+}
+
+model WatchHistory {
+  id         Int      @id @default(autoincrement())
+  user_id            Int 
+  movie_id           Int 
+  watchedDuration   Int      
+  watchedPercentage Decimal 
+  status            Status   @default(active)
+  lastWatched       DateTime @default(now()) 
+
+  users  User  @relation(fields: [user_id], references: [id])
+  movies Movie @relation(fields: [movie_id], references: [id])
+}
