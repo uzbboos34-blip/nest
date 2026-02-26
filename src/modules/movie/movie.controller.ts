@@ -47,7 +47,7 @@ export class MovieController {
         releaseYear: { type: 'number' },
         durationMinutes: { type: 'number' },
         posterUrl: { type: 'string', format: 'binary' },
-        subscriptionType: { type: 'string' },
+        subscriptionType: { type: 'string', enum: ['free', 'premium'] },
       }
     }
   })

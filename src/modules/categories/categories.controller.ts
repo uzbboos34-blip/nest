@@ -10,6 +10,7 @@ import {
   ParseIntPipe,
   UseGuards,
   Req,
+  Query,
 } from '@nestjs/common';
 import { CategoriesService } from './categories.service';
 import { CreateCategoryDto } from './dto/create-category.dto';
@@ -19,6 +20,7 @@ import { Roles } from 'src/common/decorators/roles';
 import { Role } from '@prisma/client';
 import { AuthGuard } from 'src/common/guards/token.guard';
 import { RoleGuard } from 'src/common/guards/role.guard';
+import { QueryDto } from './dto/quent.dto';
 
 @Controller('categories')
 @UseGuards(AuthGuard, RoleGuard)
@@ -37,8 +39,8 @@ export class CategoriesController {
   @ApiOperation({ summary: `${Role.SUPERADMIN}, ${Role.ADMIN}, ${Role.USER}` })
   @Roles(Role.ADMIN, Role.SUPERADMIN, Role.USER) 
   @Get()
-  findAll(@Req() req: Request) {
-    return this.categoriesService.findAll(req['user']);
+  findAll(@Query() query: QueryDto,@Req() req: Request) {
+    return this.categoriesService.findAll(query,req['user']);
   }
   
   @ApiOperation({ summary: `${Role.SUPERADMIN}, ${Role.ADMIN}, ${Role.USER}` })

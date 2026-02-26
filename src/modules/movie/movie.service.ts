@@ -80,8 +80,12 @@ export class MovieService {
             })
           }
     
-          if(userPlan?.subscriptionPlans.name != "Premium" && userPlan?.status != "active"){
+          if(userPlan?.subscriptionPlans.name != "Premium"  && userPlan?.status != "active"){
               plan = SubscriptionType.free
+          }
+
+          if(userPlan?.subscriptionPlans.name == "Premium2"  && userPlan?.status == "active"){
+              plan
           }
     
           if(userPlan?.subscriptionPlans.name == "Premium" && userPlan?.status == "expired"){
@@ -132,11 +136,30 @@ export class MovieService {
     if (!user) {
       throw new NotFoundException("User not found")
     }
-    const movies = await this.prisma.movie.findMany({
-      where: {
-        status: Status.active
+    const where : any = {}
+
+    if (query.title) {
+        where.title = {
+          contains: query.title,
+          mode: "insensitive"
+        };
       }
-    })
+      if (query.slug) {
+        where.slug = {
+          contains: query.slug,
+          mode: "insensitive"
+        };
+      }
+      if (query.description) {
+        where.description = {
+          contains: query.description,
+          mode: "insensitive"
+        }
+      }
+      if (query.releaseYear) {
+        where.releaseYear = query.releaseYear
+      }
+    const movies = await this.prisma.movie.findMany({where})
     return {
       success: true,
       data: movies
@@ -187,6 +210,10 @@ export class MovieService {
     
           if(userPlan?.subscriptionPlans.name != "Premium" && userPlan?.status != "active"){
               plan = SubscriptionType.free
+          }
+          
+          if(userPlan?.subscriptionPlans.name == "Premium2"  && userPlan?.status == "active"){
+              plan
           }
     
           if(userPlan?.subscriptionPlans.name == "Premium" && userPlan?.status == "expired"){

@@ -3,6 +3,7 @@ import { CreateCategoryDto } from './dto/create-category.dto';
 import { UpdateCategoryDto } from './dto/update-category.dto';
 import { PrismaService } from 'src/core/database/prisma.service';
 import { Role, Status } from '@prisma/client';
+import { QueryDto } from './dto/quent.dto';
 
 @Injectable()
 export class CategoriesService {
@@ -28,9 +29,28 @@ export class CategoriesService {
   }
 
 
-  async findAll(currentUser: {id: number, role: Role}) {
+  async findAll(query: QueryDto,currentUser: {id: number, role: Role}) {
     if (currentUser.role != "USER") {
-      const res = await this.prisma.categories.findMany()
+      const where : any = {}
+    if (query.name) {
+      where.name = {
+        contains: query.name,
+        mode: "insensitive"
+      }
+    }
+    if (query.slug) {
+      where.slug = {
+        contains: query.slug,
+        mode: "insensitive"
+      }
+    }
+    if (query.description) {
+      where.description = {
+        contains: query.description,
+        mode: "insensitive"
+      }
+    }
+      const res = await this.prisma.categories.findMany({where})
 
       return {
         success: true,
@@ -43,10 +63,30 @@ export class CategoriesService {
     if (!user) {
       throw new NotFoundException("User not found")
     }
+
+    const where : any = {
+      status: Status.active
+    }
+    if (query.name) {
+      where.name = {
+        contains: query.name,
+        mode: "insensitive"
+      }
+    }
+    if (query.slug) {
+      where.slug = {
+        contains: query.slug,
+        mode: "insensitive"
+      }
+    }
+    if (query.description) {
+      where.description = {
+        contains: query.description,
+        mode: "insensitive"
+      }
+    }
     const categories = await this.prisma.categories.findMany({
-      where:{
-        status: Status.active
-      },
+      where,
     })
     return {
       success: true,

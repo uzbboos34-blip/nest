@@ -85,9 +85,14 @@ export class MovieFileService {
           plan = SubscriptionType.free
       }
 
+      if(userPlan?.subscriptionPlans.name == "Premium2"  && userPlan?.status == "active"){
+          plan
+      }
+
       if(userPlan?.subscriptionPlans.name == "Premium" && userPlan?.status == "expired"){
           plan = SubscriptionType.free
       }
+      
       
       const res = await this.prisma.movieFile.findMany({
         where: {
@@ -192,6 +197,9 @@ export class MovieFileService {
 
       if(userPlan?.subscriptionPlans.name != "Premium" && userPlan?.status != "active"){
           plan = SubscriptionType.free
+      }
+      if(userPlan?.subscriptionPlans.name == "Premium2"  && userPlan?.status == "active"){
+          plan
       }
 
       if(userPlan?.subscriptionPlans.name == "Premium" && userPlan?.status == "expired"){

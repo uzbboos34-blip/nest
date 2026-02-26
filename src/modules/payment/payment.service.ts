@@ -29,7 +29,7 @@ export class PaymentService {
       throw new BadRequestException("Sizda Premium vaqti tugamagan")
     }
     
-    if (!(payload.amount != userSubscription!.subscriptionPlans.price)) {
+    if ((payload.amount != userSubscription!.subscriptionPlans.price)) {
       throw new BadRequestException(
       `To'lov miqdori noto'g'ri. To'lanishi kerak: ${userSubscription.subscriptionPlans.price} so'm`
     );
@@ -44,7 +44,7 @@ export class PaymentService {
     })
     return {
       success: true,
-      paymentId: payment.id,
+      // paymentId: payment.id,
       message:"Payment created"
     }
   }
